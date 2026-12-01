@@ -17,7 +17,7 @@ class WagtailNotificationClient(SimpleJsonApiClient):
         super().__init__(api_url)
         self.add_default_header("Authorization", f"Token {api_key}")
 
-    def retrieve_notifications(self, timeout: int) -> dict:
+    def retrieve_notifications(self, timeout: int = 10) -> dict:
         """
         Retrieve notifications from the Wagtail API.
 
