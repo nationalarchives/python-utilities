@@ -97,11 +97,26 @@ pages = client.get("pages", params={"offset": "400"})
 ## `WagtailNotificationClient`
 
 `WagtailNotificationClient` adds the API key as a default token authorization
-header for all requests, including `retrieve_notifications()`.
+header for all requests, including `retrieve_notifications()`. Choose `develop`,
+`staging`, `production`, or `local` to use the corresponding Wagtail API URL.
+The environment defaults to `production`; `local` uses
+`http://localhost:8000/api/v2`. An unrecognised environment raises `ValueError`.
 
 ```python
 from tna_utilities.notifications import WagtailNotificationClient
 
-client = WagtailNotificationClient("https://example.com/api", "your-api-key")
+# Use the default production environment.
+client = WagtailNotificationClient(api_key="your-api-key")
+
+# Or select an environment explicitly.
+client = WagtailNotificationClient("develop", "your-api-key")
 notifications = client.retrieve_notifications()
+
+# Alternatively, provide an explicit HTTP(S) API URL, with or without an environment.
+client = WagtailNotificationClient(
+    api_key="your-api-key", api_url="https://example.com/api"
+)
 ```
+
+If both `api_environment` and `api_url` are supplied, the explicit URL takes
+precedence. Omitting `api_key` raises a `ValueError`.
