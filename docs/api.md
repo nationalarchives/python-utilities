@@ -93,3 +93,15 @@ client.add_default_parameter("limit", "100")
 # https://wagtail.nationalarchives.gov.uk/api/v2/pages/?format=json&limit=100&offset=400
 pages = client.get("pages", params={"offset": "400"})
 ```
+
+## `WagtailNotificationClient`
+
+`WagtailNotificationClient` adds the API key as a default token authorization
+header for all requests, including `retrieve_notifications()`.
+
+```python
+from tna_utilities.notifications import WagtailNotificationClient
+
+client = WagtailNotificationClient("https://example.com/api", "your-api-key")
+notifications = client.retrieve_notifications()
+```
