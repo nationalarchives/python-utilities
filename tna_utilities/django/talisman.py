@@ -49,31 +49,3 @@ def csp_settings(
                     sources.append(source)
             csp[directive] = sources
     return csp
-
-
-def security_settings(
-    *,
-    debug: bool = False,
-    content_security_policy: Mapping[str, object] | None = None,
-    allow_google_content_security_policy: bool = False,
-    allow_typekit_content_security_policy: bool = False,
-    referrer_policy: str = "strict-origin-when-cross-origin",
-    force_https: bool = True,
-    session_cookie_secure: bool = False,
-) -> dict[str, object]:
-    """Return native Django settings for CSP, HTTPS, headers and cookies."""
-    return {
-        "SECURE_CSP": csp_settings(
-            content_security_policy,
-            allow_google_content_security_policy=allow_google_content_security_policy,
-            allow_typekit_content_security_policy=allow_typekit_content_security_policy,
-        ),
-        "SECURE_SSL_REDIRECT": force_https and not debug,
-        "SECURE_REFERRER_POLICY": referrer_policy,
-        "SECURE_CONTENT_TYPE_NOSNIFF": True,
-        "SECURE_CROSS_ORIGIN_OPENER_POLICY": "same-origin",
-        "SESSION_COOKIE_SECURE": session_cookie_secure or (force_https and not debug),
-        "SESSION_COOKIE_HTTPONLY": True,
-        "SESSION_COOKIE_SAMESITE": "Lax",
-        "SESSION_COOKIE_AGE": 60 * 60 * 24,
-    }
