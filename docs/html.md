@@ -42,17 +42,15 @@ Use the same Jinja syntax shown above.
 
 ## Django templates
 
-Add the library to the `OPTIONS` of your existing `DjangoTemplates` backend
-in `TEMPLATES` (merge with any existing `libraries`):
+For Django's `DjangoTemplates` backend, add `"tna_utilities.django"` to your
+existing `INSTALLED_APPS` to enable automatic template tag library discovery:
 
 ```python
-"libraries": {
-    "tna_utilities": "tna_utilities.django.templatetags.tna_utilities",
-},
+INSTALLED_APPS = [
+    # Your existing apps...
+    "tna_utilities.django",
+]
 ```
-
-Alternatively, add `"tna_utilities.django"` to `INSTALLED_APPS` to enable
-automatic template tag library discovery.
 
 Load the library in each template that uses the filter:
 
@@ -62,3 +60,13 @@ Load the library in each template that uses the filter:
 ```
 
 For trusted HTML, use `{{ content|tna_html|safe }}` as in Jinja.
+
+Alternatively, to register the library without adding an installed app, add
+the following to the `OPTIONS` of your existing `DjangoTemplates` backend in
+`TEMPLATES` (merge with any existing `libraries`):
+
+```python
+"libraries": {
+    "tna_utilities": "tna_utilities.django.templatetags.tna_utilities",
+},
+```
