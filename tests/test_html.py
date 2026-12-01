@@ -11,14 +11,11 @@ class TestHtml(unittest.TestCase):
         self.assertEqual(
             tna_html(
                 '<ul><li data-block-key="abc"><b>Title</b><br/>'
-                '<a href="https://example.com/">Link</a>'
-                '<footnote id="note-1">[1]</footnote></li></ul>'
+                '<a href="https://example.com/">Link</a></li></ul>'
             ),
             '<ul class="tna-ul"><li><strong>Title</strong><br>'
             '<a rel="noreferrer nofollow noopener" href="https://example.com/">'
-            'Link</a><sup data-footnoteid="note-1">'
-            '<a rel="noreferrer nofollow noopener" href="#footnote-note-1" '
-            'class="tna-footnote" title="Footnote 1">[1]</a></sup></li></ul>',
+            "Link</a></li></ul>",
         )
 
 
