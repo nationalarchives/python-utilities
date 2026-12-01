@@ -94,38 +94,9 @@ The mapping accepts Django's native directive values and overrides those default
 
 The optional `allow_google_content_security_policy` and `allow_typekit_content_security_policy` arguments add the same allowlists as the Flask utility. They add `'self'` to the affected directives unless the existing sources contain `'none'`; a sole `'none'` is replaced by `'self'` and the provider sources.
 
-## Security settings
+## Security middleware
 
-`security_settings()` returns a dictionary of native Django settings, including `SECURE_CSP`. It accepts the same CSP arguments as `csp_settings()` via `content_security_policy` and the provider options:
-
-```python
-from django.utils.csp import CSP
-from tna_utilities.django import security_settings
-
-security = security_settings(
-    debug=DEBUG,
-    content_security_policy={"form-action": [CSP.SELF]},
-)
-SECURE_CSP = security["SECURE_CSP"]
-SECURE_SSL_REDIRECT = security["SECURE_SSL_REDIRECT"]
-# Apply other returned settings explicitly if desired.
-```
-
-The helper does not change settings or middleware itself. Its other returned keys are:
-
-- `SECURE_REFERRER_POLICY`
-- `SECURE_CONTENT_TYPE_NOSNIFF`
-- `SECURE_CROSS_ORIGIN_OPENER_POLICY`
-- `SESSION_COOKIE_SECURE`
-- `SESSION_COOKIE_HTTPONLY`
-- `SESSION_COOKIE_SAMESITE`
-- `SESSION_COOKIE_AGE` (one day)
-
-Pass `session_cookie_secure=True` to retain secure cookies when HTTPS redirects are disabled.
-
-`force_https=False` disables redirects; `debug=True` disables them for development.
-
-Use Django's `django.middleware.security.SecurityMiddleware` for security headers and HTTPS redirects, and keep `django.contrib.sessions.middleware.SessionMiddleware` for sessions. Django's HTTPS redirects are permanent (301).
+Use Django's native `SecurityMiddleware` and configure its security settings directly in your project. Keep `django.contrib.sessions.middleware.SessionMiddleware` enabled for sessions. Django's HTTPS redirects are permanent (301).
 
 Configure Django's `SECURE_SSL_HOST`, `SECURE_REDIRECT_EXEMPT` and `SECURE_PROXY_SSL_HEADER` settings as appropriate for your deployment. Do not trust forwarded headers from arbitrary clients.
 

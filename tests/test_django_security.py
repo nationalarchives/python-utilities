@@ -1,6 +1,5 @@
 import importlib.util
 import unittest
-from itertools import product
 
 HAS_DJANGO = importlib.util.find_spec("django") is not None
 
@@ -17,7 +16,7 @@ if HAS_DJANGO:
     from django.utils.csp import CSP
     from django.views.decorators.csp import csp_override
 
-    from tna_utilities.django import csp_settings, security_settings
+    from tna_utilities.django import csp_settings
 
     def index(request):
         request.session["test"] = "12345"
@@ -74,10 +73,32 @@ class TestDjangoSecurity(unittest.TestCase):
         "django.contrib.sessions.middleware.SessionMiddleware",
     )
 
-    def configured(self, **kwargs):
-        return override_settings(
-            MIDDLEWARE=self.middleware, **security_settings(**kwargs)
-        )
+    def configured(
+        self,
+        *,
+        content_security_policy=None,
+        allow_google_content_security_policy=False,
+        allow_typekit_content_security_policy=False,
+        **settings,
+    ):
+        native_settings = {
+            "MIDDLEWARE": self.middleware,
+            "SECURE_CSP": csp_settings(
+                content_security_policy,
+                allow_google_content_security_policy=allow_google_content_security_policy,
+                allow_typekit_content_security_policy=allow_typekit_content_security_policy,
+            ),
+            "SECURE_SSL_REDIRECT": True,
+            "SECURE_REFERRER_POLICY": "strict-origin-when-cross-origin",
+            "SECURE_CONTENT_TYPE_NOSNIFF": True,
+            "SECURE_CROSS_ORIGIN_OPENER_POLICY": "same-origin",
+            "SESSION_COOKIE_SECURE": True,
+            "SESSION_COOKIE_HTTPONLY": True,
+            "SESSION_COOKIE_SAMESITE": "Lax",
+            "SESSION_COOKIE_AGE": 86400,
+        }
+        native_settings.update(settings)
+        return override_settings(**native_settings)
 
     def test_default_headers_and_cookie(self):
         with self.configured():
@@ -103,21 +124,11 @@ class TestDjangoSecurity(unittest.TestCase):
         self.assertEqual(response["Location"], "https://testserver/?test=1")
         self.assertIn("Content-Security-Policy", response)
 
-    def test_secure_cookie_and_debug(self):
-        for secure, force_https, debug in product((False, True), repeat=3):
-            with self.subTest(secure=secure, force_https=force_https, debug=debug):
-                with self.configured(
-                    session_cookie_secure=secure, force_https=force_https, debug=debug
-                ):
-                    response = Client().get("/", secure=True)
-                self.assertEqual(response.status_code, 200)
-                self.assertEqual(
-                    bool(response.cookies["sessionid"]["secure"]),
-                    secure or (force_https and not debug),
-                )
-
     def test_native_https_redirect_options(self):
-        config = security_settings()
+        config = {
+            "SECURE_CSP": csp_settings(),
+            "SECURE_SSL_REDIRECT": True,
+        }
         with override_settings(
             MIDDLEWARE=self.middleware,
             SECURE_SSL_HOST="secure.example.com",
@@ -176,7 +187,7 @@ class TestDjangoSecurity(unittest.TestCase):
                 "frame-ancestors": [CSP.SELF],
                 "sandbox": ["allow-scripts", "allow-downloads"],
             },
-            referrer_policy="no-referrer",
+            SECURE_REFERRER_POLICY="no-referrer",
         ):
             response = Client().get("/", secure=True)
         self.assertIn("form-action 'self'", response["Content-Security-Policy"])
@@ -199,14 +210,13 @@ class TestDjangoSecurity(unittest.TestCase):
         self.assertEqual(overridden["Content-Security-Policy"], "default-src 'self'")
 
     def test_native_report_only_and_disabled_directive(self):
-        config = security_settings(content_security_policy={"form-action": None})
         with override_settings(
             MIDDLEWARE=self.middleware,
+            SECURE_CSP=csp_settings({"form-action": None}),
             SECURE_CSP_REPORT_ONLY={
                 "default-src": [CSP.SELF],
                 "report-uri": "/report/",
             },
-            **config,
         ):
             response = Client().get("/", secure=True)
         self.assertNotIn("form-action", response["Content-Security-Policy"])

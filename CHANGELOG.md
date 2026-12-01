@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Django cache-control and vary decorators matching the Flask API
 - Flask and Django content negotiation decorators
-- Django 6 helpers for native CSP and security settings
+- Django 6 helper for native CSP settings
 - Added `decimals` parameter to `currency` and `pretty_price` functions for controlling decimal places
 
 ### Changed
