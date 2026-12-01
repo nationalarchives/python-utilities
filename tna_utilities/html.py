@@ -43,17 +43,6 @@ def add_rel_to_external_links(html: str) -> str:
     )
 
 
-def replace_footnotes(html: str) -> str:
-    """
-    Replaces <footnote> elements with TNA-specific footnote markup.
-    """
-    return re.sub(
-        r'<footnote[^>]*id="([\w\d\-]+)"[^>]*>\s*\[([\w\d]+)\]\s*</footnote>',
-        r'<sup data-footnoteid="\g<1>"><a href="#footnote-\g<1>" class="tna-footnote" title="Footnote \g<2>">[\g<2>]</a></sup>',
-        html,
-    )
-
-
 def tna_html(html: str) -> str | None:
     """
     Converts generic HTML to TNA-specific HTML by applying various transformations.
@@ -66,5 +55,4 @@ def tna_html(html: str) -> str | None:
     html = b_to_strong(html)
     html = replace_line_breaks(html)
     html = strip_wagtail_attributes(html)
-    html = replace_footnotes(html)
     return add_rel_to_external_links(html)
