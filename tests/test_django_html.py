@@ -1,18 +1,8 @@
-import importlib.util
 import unittest
 
-HAS_DJANGO = importlib.util.find_spec("django") is not None
-
-if HAS_DJANGO:
-    import django
-
-    HAS_DJANGO = django.VERSION >= (6, 0)
-
-if HAS_DJANGO:
-    from django.template import Context, Engine
+from django.template import Context, Engine
 
 
-@unittest.skipUnless(HAS_DJANGO, "Django 6 requires Python 3.12 or later")
 class TestDjangoHtmlFilter(unittest.TestCase):
     def setUp(self):
         self.engine = Engine(
