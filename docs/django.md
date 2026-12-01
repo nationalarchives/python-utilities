@@ -4,6 +4,10 @@ The Django utilities require Django 6 or later and Python 3.12 or later.
 
 Install with `pip install 'tna-utilities[django]'`.
 
+## HTML template filter
+
+See [HTML](./html.md#django-templates) for enabling the `tna_html` template filter.
+
 ## Cache control
 
 These decorators match the Flask cache-control API and wrap synchronous Django views returning response objects:
