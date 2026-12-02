@@ -97,10 +97,9 @@ pages = client.get("pages", params={"offset": "400"})
 ## `WagtailNotificationClient`
 
 `WagtailNotificationClient` adds the API key as a default token authorization
-header for all requests, including `retrieve_notifications()`. Choose `develop`,
-`staging`, `production`, or `local` to use the corresponding Wagtail API URL.
-The environment defaults to `production`; `local` uses
-`http://localhost:8000/api/v2`. An unrecognised environment raises `ValueError`.
+header for all requests. Choose `develop`, `staging`, or `production` to use the
+corresponding Wagtail API URL. The environment defaults to `production` and
+the positive integer `api_version` defaults to `2`.
 
 ```python
 from tna_utilities.notifications import WagtailNotificationClient
@@ -109,14 +108,25 @@ from tna_utilities.notifications import WagtailNotificationClient
 client = WagtailNotificationClient(api_key="your-api-key")
 
 # Or select an environment explicitly.
-client = WagtailNotificationClient("develop", "your-api-key")
+client = WagtailNotificationClient("develop", "your-api-key", api_version=2)
 notifications = client.retrieve_notifications()
+alert = notifications["global_alert"]
+notice = notifications["mourning_notice"]
 
-# Alternatively, provide an explicit HTTP(S) API URL, with or without an environment.
+# Or retrieve just one notification.
+alert = client.get_global_alert()
+
+# Alternatively, provide a custom HTTP(S) base URL.
 client = WagtailNotificationClient(
-    api_key="your-api-key", api_url="https://example.com/api"
+    api_key="your-api-key", api_override_url="http://localhost:8000/api/v2"
 )
 ```
 
-If both `api_environment` and `api_url` are supplied, the explicit URL takes
-precedence. Omitting `api_key` raises a `ValueError`.
+The override is used as supplied, ignoring the environment and version; the
+client appends `/globals/notifications` and still sends the API key. Both
+individual getters return the relevant object or `None`. Each call fetches a
+fresh response; use `retrieve_notifications()` to obtain both values in one
+request. Each method accepts a request `timeout` in seconds.
+
+An unrecognised environment without an override, an invalid version, and a
+missing or empty API key raise `ValueError`. Override URLs are not validated.
