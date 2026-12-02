@@ -86,13 +86,11 @@ class WagtailNotificationClient(SimpleJsonApiClient):
 
         Example response:
             {
-                "global_alert": {
-                    "title": "Alert title",
-                    "message": "<p>Alert message</p>",
-                    "alert_level": "high",
-                    "cascade": true,
-                    "uid": 1796054178395
-                }
+                "title": "Alert title",
+                "message": "<p>Alert message</p>",
+                "alert_level": "high",
+                "cascade": true,
+                "uid": 1796054178395
             }
 
         :param timeout: The timeout for the API request in seconds.
@@ -108,10 +106,8 @@ class WagtailNotificationClient(SimpleJsonApiClient):
 
         Example response:
             {
-                "mourning_notice": {
-                    "title": "Notice title",
-                    "message": "<p>Notice message</p>"
-                }
+                "title": "Notice title",
+                "message": "<p>Notice message</p>"
             }
 
         :param timeout: The timeout for the API request in seconds.
