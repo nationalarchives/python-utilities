@@ -26,31 +26,27 @@ class TestWagtailNotificationClient(TestCase):
                     mock_get.call_args.kwargs["headers"]["Authorization"], "Token token"
                 )
 
-    def test_explicit_api_url_override(self):
-        client = WagtailNotificationClient(
-            api_url_override="https://example.com/api/", api_key="token"
-        )
-        self.assertEqual(client.api_url, "https://example.com/api")
-
-    def test_api_url_override_overrides_named_environment(self):
-        client = WagtailNotificationClient(api_environment="develop", api_key="token")
-        self.assertEqual(
-            client.api_url, "https://dev-wagtail.nationalarchives.gov.uk/api/v2"
-        )
-        client = WagtailNotificationClient(
-            api_environment="develop",
-            api_key="token",
-            api_url_override="https://example.com/api",
-        )
-        self.assertEqual(client.api_url, "https://example.com/api")
-
-    def test_unknown_environment_is_rejected(self):
-        for environment in ("development", "local", "https://example.com/api"):
+    def test_invalid_environment_or_url_is_rejected(self):
+        for value in (
+            "development",
+            "local",
+            "ftp://example.com/api",
+            "http://",
+            "https://example.com:invalid/api",
+            "https://user:password@example.com/api",
+            "https://example.com/api?query=value",
+            "https://example.com/api#fragment",
+            "https://example.com/api?",
+            "https://example.com/api with spaces",
+            "https://example.com\\other/api",
+            "https://example.com/\x00",
+            None,
+        ):
             with (
-                self.subTest(environment=environment),
+                self.subTest(value=value),
                 self.assertRaisesRegex(ValueError, "environment"),
             ):
-                WagtailNotificationClient(environment, "token")
+                WagtailNotificationClient(value, "token")
 
     def test_api_key_is_required_and_environment_defaults_to_production(self):
         with self.assertRaisesRegex(ValueError, "api_key is required"):
@@ -61,12 +57,6 @@ class TestWagtailNotificationClient(TestCase):
         self.assertEqual(
             client.api_url, "https://wagtail.nationalarchives.gov.uk/api/v2"
         )
-
-    def test_override_url_is_not_validated(self):
-        client = WagtailNotificationClient(
-            api_key="token", api_url_override="not-a-url"
-        )
-        self.assertEqual(client.api_url, "not-a-url")
 
     def test_api_version(self):
         client = WagtailNotificationClient("staging", "token", api_version=3)
@@ -81,28 +71,49 @@ class TestWagtailNotificationClient(TestCase):
                 WagtailNotificationClient(api_key="token", api_version=version)
 
     @mock.patch("requests.get")
-    def test_override_ignores_environment_and_version(self, mock_get):
+    def test_custom_urls_include_version_and_ignore_api_version(self, mock_get):
         mock_get.return_value.status_code = 200
-        client = WagtailNotificationClient(
-            api_environment="not-an-environment",
-            api_version=0,
-            api_key="token",
-            api_url_override="http://localhost:8000/custom/",
-        )
-        client.get_notifications()
-        self.assertEqual(
-            mock_get.call_args.args[0],
-            "http://localhost:8000/custom/globals/notifications",
-        )
-        self.assertEqual(
-            mock_get.call_args.kwargs["headers"]["Authorization"], "Token token"
-        )
+        for url in ("http://localhost:8000/api/v2/", "https://example.com/api/v2"):
+            with self.subTest(url=url):
+                client = WagtailNotificationClient(
+                    api_target=url, api_key="token", api_version=0
+                )
+                client.get_notifications()
+                self.assertEqual(
+                    mock_get.call_args.args[0],
+                    f"{url.rstrip('/')}/globals/notifications",
+                )
+                self.assertEqual(
+                    mock_get.call_args.kwargs["headers"]["Authorization"], "Token token"
+                )
 
-    def test_old_api_override_url_keyword_is_not_accepted(self):
-        with self.assertRaisesRegex(TypeError, "api_override_url"):
-            WagtailNotificationClient(
-                api_key="token", api_override_url="https://example.com"
-            )
+    @mock.patch("requests.get")
+    def test_custom_urls_have_distinct_shared_cache_keys(self, mock_get):
+        entries = {}
+
+        class SharedCacheClient(WagtailNotificationClient):
+            def cache_get(self, key):
+                return entries.get(key)
+
+            def cache_set(self, key, value, ttl):
+                entries[key] = value
+
+        mock_get.return_value.status_code = 200
+        mock_get.return_value.json.side_effect = [
+            {"global_alert": {"title": "First"}},
+            {"global_alert": {"title": "Second"}},
+        ]
+        first = SharedCacheClient("http://localhost:8000/api/v2", "token", cache_ttl=10)
+        same = SharedCacheClient(
+            "http://localhost:8000/api/v2/", "token", cache_ttl=10, api_version=3
+        )
+        second = SharedCacheClient("https://example.com/api/v2", "token", cache_ttl=10)
+        self.assertEqual(first.get_global_alert(), {"title": "First"})
+        self.assertEqual(same.get_global_alert(), {"title": "First"})
+        self.assertEqual(second.get_global_alert(), {"title": "Second"})
+        self.assertEqual(mock_get.call_count, 2)
+        self.assertNotEqual(first.cache_key, second.cache_key)
+        self.assertEqual(len(entries), 2)
 
     @mock.patch("requests.get")
     def test_get_notifications_uses_cache_and_forwards_timeout(self, mock_get):
@@ -327,9 +338,7 @@ class TestWagtailNotificationClient(TestCase):
         mock_get.return_value.status_code = 200
         mock_get.return_value.json.return_value = {"notifications": []}
         mock_post.return_value.status_code = 200
-        client = WagtailNotificationClient(
-            api_key="token", api_url_override="https://example.com/api"
-        )
+        client = WagtailNotificationClient("https://example.com/api", api_key="token")
 
         self.assertEqual(client.get_notifications(), {"notifications": []})
         client.post("/other")
@@ -348,9 +357,7 @@ class TestWagtailNotificationClient(TestCase):
     @mock.patch("requests.get")
     def test_request_can_override_authorization(self, mock_get):
         mock_get.return_value.status_code = 200
-        client = WagtailNotificationClient(
-            api_key="token", api_url_override="https://example.com/api"
-        )
+        client = WagtailNotificationClient("https://example.com/api", api_key="token")
 
         client.get("/other", headers={"Authorization": "Token other"})
 

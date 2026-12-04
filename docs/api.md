@@ -108,7 +108,7 @@ from tna_utilities.notifications import WagtailNotificationClient
 client = WagtailNotificationClient(api_key="your-api-key")
 
 # Or select an environment explicitly.
-client = WagtailNotificationClient("develop", "your-api-key", api_version=2)
+client = WagtailNotificationClient(api_target="develop", api_key="your-api-key")
 notifications = client.get_notifications()
 alert = notifications["global_alert"]
 notice = notifications["mourning_notice"]
@@ -118,19 +118,21 @@ alert = client.get_global_alert()
 
 # Alternatively, provide a custom HTTP(S) base URL.
 client = WagtailNotificationClient(
-    api_key="your-api-key", api_url_override="http://localhost:8000/api/v2"
+    api_target="http://localhost:8000/api/v2", api_key="your-api-key"
 )
 ```
 
-Use an override for local development; `local` is not a predefined environment.
-The override is used as supplied, ignoring the environment and version; the
-client appends `/globals/notifications` and still sends the API key. Both
-individual getters return the relevant object or `None`. By default, each call
-fetches a fresh response; use `get_notifications()` to obtain both values
-in one request. Each method accepts a request `timeout` in seconds.
+Use a URL for local development; `local` is not a predefined environment.
+The URL must include its API version; `api_version` applies only to named
+environments. URLs must use HTTP or HTTPS and cannot include credentials, a query
+or a fragment. The client appends `/globals/notifications` and still sends the
+API key. Both individual getters return the relevant object or `None`. By
+default, each call fetches a fresh response; use `get_notifications()` to
+obtain both values in one request. Each method accepts a request `timeout` in
+seconds.
 
-An unrecognised environment without an override, an invalid version, and a
-missing or empty API key raise `ValueError`. Override URLs are not validated.
+An unrecognised environment or invalid URL, an invalid version for a named
+environment, and a missing or empty API key raise `ValueError`.
 
 ### Caching notifications
 
@@ -167,9 +169,12 @@ client and override both `cache_get(key: str) -> dict | None`
 The cache methods are only called when `cache_ttl` is set. Cache backend errors
 propagate to the caller.
 
-The default key is `{api_environment}-wagtail-notifications-{api_version}`,
-for example `production-wagtail-notifications-2`. Set `cache_key_override` to a
-non-empty string to use a different key:
+For named environments, the default key is
+`{environment}-wagtail-notifications-{api_version}`, for example
+`production-wagtail-notifications-2`. For custom URLs, the key includes a
+SHA-256 hash of the URL after removing trailing slashes, so different URLs
+have separate cache entries. Set `cache_key_override` to a non-empty string to
+use a different key:
 
 ```python
 client = DjangoWagtailNotificationClient(
@@ -181,11 +186,9 @@ client = DjangoWagtailNotificationClient(
 ```
 
 Only share a key between clients whose API URLs, credentials, headers and
-parameters can safely return the same notifications. When overriding the API
-URL, the default key still uses the supplied environment and version, not the
-URL itself. Use separate keys, namespaces or Redis databases for different URLs
-or access permissions. Changing a client's configuration does not invalidate
-its cached response.
+parameters can safely return the same notifications. Use separate keys,
+namespaces or Redis databases for different access permissions. Changing a
+client's configuration does not invalidate its cached response.
 
 With a shared cache, the TTL belongs to whichever client last populated the
 entry; another client's configured TTL does not shorten it. The cached data is

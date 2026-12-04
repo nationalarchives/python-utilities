@@ -1,7 +1,9 @@
 import math
 import time
 from copy import deepcopy
+from hashlib import sha256
 from threading import Lock
+from urllib.parse import urlsplit
 
 from .api import SimpleJsonApiClient
 
@@ -17,22 +19,21 @@ class WagtailNotificationClient(SimpleJsonApiClient):
     """
     Client for interacting with Wagtail notifications API.
 
-    :param api_environment: A Wagtail environment name, defaulting to production.
+    :param api_target: A Wagtail environment name or full API base URL,
+        defaulting to production.
     :param api_key: The required API key for authentication with the Wagtail API.
-    :param api_version: The API version number, defaulting to 2.
-    :param api_url_override: An explicit base API URL, overriding the environment and version.
+    :param api_version: The API version number for named environments, defaulting to 2.
     :param cache_ttl: Optional cache lifetime in seconds. By default, caching is disabled.
-    :param cache_key_override: An explicit cache key, overriding "{environment}-wagtail-notifications-{version}".
-    :raises ValueError: If the API key is missing or the environment, version, cache TTL or cache key is invalid.
+    :param cache_key_override: An explicit cache key, overriding the default key.
+    :raises ValueError: If the API key is missing or the environment, URL, version, cache TTL or cache key is invalid.
     """
 
     def __init__(
         self,
-        api_environment: str = "production",
+        api_target: str = "production",
         api_key: str | None = None,
         *,
         api_version: int = 2,
-        api_url_override: str | None = None,
         cache_ttl: float | None = None,
         cache_key_override: str | None = None,
     ):
@@ -51,33 +52,50 @@ class WagtailNotificationClient(SimpleJsonApiClient):
             not isinstance(cache_key_override, str) or not cache_key_override
         ):
             raise ValueError("cache_key_override must be a non-empty string")
-        cache_key = (
-            cache_key_override
-            if cache_key_override is not None
-            else f"{api_environment}-wagtail-notifications-{api_version}"
-        )
-
-        if api_url_override is not None:
-            base_url = api_url_override
-        elif api_environment in WAGTAIL_API_URLS:
+        if not isinstance(api_target, str):
+            raise ValueError("Expected a Wagtail environment or HTTP(S) API URL")
+        if api_target in WAGTAIL_API_URLS:
             if (
                 not isinstance(api_version, int)
                 or isinstance(api_version, bool)
                 or api_version < 1
             ):
                 raise ValueError("api_version must be a positive integer")
-            base_url = f"{WAGTAIL_API_URLS[api_environment]}/v{api_version}"
+            base_url = f"{WAGTAIL_API_URLS[api_target]}/v{api_version}"
+            default_cache_key = f"{api_target}-wagtail-notifications-{api_version}"
         else:
-            raise ValueError(
-                "Unrecognised Wagtail environment; expected develop, staging, "
-                "or production"
-            )
+            try:
+                url = urlsplit(api_target)
+                valid_url = (
+                    url.scheme in ("http", "https")
+                    and bool(url.hostname)
+                    and url.username is None
+                    and url.password is None
+                    and not any(char in api_target for char in "?#\\")
+                    and not any(
+                        char.isspace() or ord(char) < 32 or ord(char) == 127
+                        for char in api_target
+                    )
+                )
+                _ = url.port
+            except ValueError:
+                valid_url = False
+            if not valid_url:
+                raise ValueError(
+                    "Expected a Wagtail environment (develop, staging, production) "
+                    "or a valid HTTP(S) API URL without credentials, query or fragment"
+                )
+            base_url = api_target.rstrip("/")
+            url_hash = sha256(base_url.encode("utf-8")).hexdigest()
+            default_cache_key = f"wagtail-notifications-url-{url_hash}"
 
         super().__init__(base_url)
         self.add_default_header("Authorization", f"Token {api_key}")
         self.api_version = api_version
         self._cache_ttl = cache_ttl
-        self.cache_key = cache_key
+        self.cache_key = (
+            cache_key_override if cache_key_override is not None else default_cache_key
+        )
         self._cache_entry: tuple[str, dict, float] | None = None
         self._cache_lock = Lock()
 
