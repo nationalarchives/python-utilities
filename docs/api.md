@@ -118,7 +118,7 @@ alert = client.get_global_alert()
 
 # Alternatively, provide a custom HTTP(S) base URL.
 client = WagtailNotificationClient(
-    api_key="your-api-key", api_override_url="http://localhost:8000/api/v2"
+    api_key="your-api-key", api_url_override="http://localhost:8000/api/v2"
 )
 ```
 

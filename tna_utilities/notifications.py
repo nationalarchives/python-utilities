@@ -16,7 +16,7 @@ class WagtailNotificationClient(SimpleJsonApiClient):
     :param api_environment: A Wagtail environment name, defaulting to production.
     :param api_key: The required API key for authentication with the Wagtail API.
     :param api_version: The API version number, defaulting to 2.
-    :param api_override_url: An explicit base API URL, overriding the environment and version.
+    :param api_url_override: An explicit base API URL, overriding the environment and version.
     :raises ValueError: If the API key is missing or the environment or version is invalid.
     """
 
@@ -26,13 +26,13 @@ class WagtailNotificationClient(SimpleJsonApiClient):
         api_key: str | None = None,
         *,
         api_version: int = 2,
-        api_override_url: str | None = None,
+        api_url_override: str | None = None,
     ):
         if not api_key:
             raise ValueError("api_key is required")
 
-        if api_override_url is not None:
-            base_url = api_override_url
+        if api_url_override is not None:
+            base_url = api_url_override
         elif api_environment in WAGTAIL_API_URLS:
             if (
                 not isinstance(api_version, int)
