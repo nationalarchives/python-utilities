@@ -1,8 +1,13 @@
+import importlib.util
 import unittest
 
-from django.template import Context, Engine
+HAS_DJANGO = importlib.util.find_spec("django") is not None
+
+if HAS_DJANGO:
+    from django.template import Context, Engine
 
 
+@unittest.skipUnless(HAS_DJANGO, "Django is not installed")
 class TestDjangoHtmlFilter(unittest.TestCase):
     def setUp(self):
         self.engine = Engine(
