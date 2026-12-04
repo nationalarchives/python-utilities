@@ -1,3 +1,8 @@
+import math
+import time
+from copy import deepcopy
+from threading import Lock
+
 from .api import SimpleJsonApiClient
 
 # Predefined Wagtail API URLs for different environments.
@@ -17,7 +22,9 @@ class WagtailNotificationClient(SimpleJsonApiClient):
     :param api_key: The required API key for authentication with the Wagtail API.
     :param api_version: The API version number, defaulting to 2.
     :param api_url_override: An explicit base API URL, overriding the environment and version.
-    :raises ValueError: If the API key is missing or the environment or version is invalid.
+    :param cache_ttl: Optional cache lifetime in seconds. By default, caching is disabled.
+    :param cache_key_override: An explicit cache key, overriding "{environment}-wagtail-notifications-{version}".
+    :raises ValueError: If the API key is missing or the environment, version, cache TTL or cache key is invalid.
     """
 
     def __init__(
@@ -27,9 +34,29 @@ class WagtailNotificationClient(SimpleJsonApiClient):
         *,
         api_version: int = 2,
         api_url_override: str | None = None,
+        cache_ttl: float | None = None,
+        cache_key_override: str | None = None,
     ):
         if not api_key:
             raise ValueError("api_key is required")
+
+        if cache_ttl is not None and (
+            isinstance(cache_ttl, bool)
+            or not isinstance(cache_ttl, (int, float))
+            or not math.isfinite(cache_ttl)
+            or cache_ttl <= 0
+        ):
+            raise ValueError("cache_ttl must be a positive number")
+
+        if cache_key_override is not None and (
+            not isinstance(cache_key_override, str) or not cache_key_override
+        ):
+            raise ValueError("cache_key_override must be a non-empty string")
+        cache_key = (
+            cache_key_override
+            if cache_key_override is not None
+            else f"{api_environment}-wagtail-notifications-{api_version}"
+        )
 
         if api_url_override is not None:
             base_url = api_url_override
@@ -50,6 +77,28 @@ class WagtailNotificationClient(SimpleJsonApiClient):
         super().__init__(base_url)
         self.add_default_header("Authorization", f"Token {api_key}")
         self.api_version = api_version
+        self._cache_ttl = cache_ttl
+        self.cache_key = cache_key
+        self._cache_entry: tuple[str, dict, float] | None = None
+        self._cache_lock = Lock()
+
+    def cache_get(self, key: str) -> dict | None:
+        """Return a cached value, or None if it is missing or expired.
+
+        Override this method and `cache_set` to use another cache backend.
+        """
+        if self._cache_entry is not None:
+            cached_key, value, expires_at = self._cache_entry
+            if cached_key == key and time.monotonic() < expires_at:
+                return value
+        return None
+
+    def cache_set(self, key: str, value: dict, ttl: float) -> None:
+        """Store a cached value for at most ttl seconds.
+
+        Override this method and `cache_get` to use another cache backend.
+        """
+        self._cache_entry = (key, value, time.monotonic() + ttl)
 
     def retrieve_notifications(self, timeout: int = 10) -> dict:
         """
@@ -77,13 +126,24 @@ class WagtailNotificationClient(SimpleJsonApiClient):
         :param timeout: The timeout for the API request in seconds.
         :return: A dictionary containing the notification data.
         """
-        return self.get("/globals/notifications", timeout=timeout)
+        if self._cache_ttl is None:
+            return self.get("/globals/notifications", timeout=timeout)
+
+        with self._cache_lock:
+            key = self.cache_key
+            cached = self.cache_get(key)
+            if cached is not None:
+                return deepcopy(cached)
+
+            notifications = self.get("/globals/notifications", timeout=timeout)
+            self.cache_set(key, deepcopy(notifications), self._cache_ttl)
+            return notifications
 
     def get_global_alert(self, timeout: int = 10) -> dict | None:
         """Retrieve and return the current global alert.
 
-        If the application needs both the global alert and the mourning notice,
-        it should call `retrieve_notifications` directly to avoid multiple API requests.
+        Without caching, call `retrieve_notifications` to obtain both values in
+        one API request.
 
         Example response:
             {
@@ -102,8 +162,8 @@ class WagtailNotificationClient(SimpleJsonApiClient):
     def get_mourning_notice(self, timeout: int = 10) -> dict | None:
         """Retrieve and return the current mourning notice.
 
-        If the application needs both the global alert and the mourning notice,
-        it should call `retrieve_notifications` directly to avoid multiple API requests.
+        Without caching, call `retrieve_notifications` to obtain both values in
+        one API request.
 
         Example response:
             {

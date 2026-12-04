@@ -4,6 +4,12 @@ The Django utilities require Django 6 or later and Python 3.12 or later.
 
 Install with `pip install 'tna-utilities[django]'`.
 
+## Wagtail notifications
+
+`DjangoWagtailNotificationClient` uses Django's default cache when caching is
+enabled. See [API caching](./api.md#caching-notifications) for configuration,
+cache sharing and key isolation.
+
 ## Cache control
 
 These decorators match the Flask cache-control API and wrap synchronous Django views returning response objects:
