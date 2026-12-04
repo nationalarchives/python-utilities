@@ -53,7 +53,9 @@ class WagtailNotificationClient(SimpleJsonApiClient):
         ):
             raise ValueError("cache_key_override must be a non-empty string")
         if not isinstance(api_target, str):
-            raise ValueError("Expected a Wagtail environment or HTTP(S) API URL")
+            raise TypeError(
+                "Expected a Wagtail environment or HTTP(S) API URL as a string"
+            )
         if api_target in WAGTAIL_API_URLS:
             if (
                 not isinstance(api_version, int)
