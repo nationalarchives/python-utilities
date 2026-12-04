@@ -100,7 +100,7 @@ class WagtailNotificationClient(SimpleJsonApiClient):
         """
         self._cache_entry = (key, value, time.monotonic() + ttl)
 
-    def retrieve_notifications(self, timeout: int = 10) -> dict:
+    def get_notifications(self, timeout: int = 10) -> dict:
         """
         Retrieve notifications from the Wagtail API.
 
@@ -142,7 +142,7 @@ class WagtailNotificationClient(SimpleJsonApiClient):
     def get_global_alert(self, timeout: int = 10) -> dict | None:
         """Retrieve and return the current global alert.
 
-        Without caching, call `retrieve_notifications` to obtain both values in
+        Without caching, call `get_notifications` to obtain both values in
         one API request.
 
         Example response:
@@ -157,12 +157,12 @@ class WagtailNotificationClient(SimpleJsonApiClient):
         :param timeout: The timeout for the API request in seconds.
         :return: A dictionary containing the global alert data.
         """
-        return self.retrieve_notifications(timeout=timeout)["global_alert"]
+        return self.get_notifications(timeout=timeout)["global_alert"]
 
     def get_mourning_notice(self, timeout: int = 10) -> dict | None:
         """Retrieve and return the current mourning notice.
 
-        Without caching, call `retrieve_notifications` to obtain both values in
+        Without caching, call `get_notifications` to obtain both values in
         one API request.
 
         Example response:
@@ -174,4 +174,4 @@ class WagtailNotificationClient(SimpleJsonApiClient):
         :param timeout: The timeout for the API request in seconds.
         :return: A dictionary containing the mourning notice data.
         """
-        return self.retrieve_notifications(timeout=timeout)["mourning_notice"]
+        return self.get_notifications(timeout=timeout)["mourning_notice"]

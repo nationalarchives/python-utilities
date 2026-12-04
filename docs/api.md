@@ -109,7 +109,7 @@ client = WagtailNotificationClient(api_key="your-api-key")
 
 # Or select an environment explicitly.
 client = WagtailNotificationClient("develop", "your-api-key", api_version=2)
-notifications = client.retrieve_notifications()
+notifications = client.get_notifications()
 alert = notifications["global_alert"]
 notice = notifications["mourning_notice"]
 
@@ -125,7 +125,7 @@ client = WagtailNotificationClient(
 The override is used as supplied, ignoring the environment and version; the
 client appends `/globals/notifications` and still sends the API key. Both
 individual getters return the relevant object or `None`. By default, each call
-fetches a fresh response; use `retrieve_notifications()` to obtain both values
+fetches a fresh response; use `get_notifications()` to obtain both values
 in one request. Each method accepts a request `timeout` in seconds.
 
 An unrecognised environment without an override, an invalid version, and a

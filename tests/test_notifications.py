@@ -19,7 +19,7 @@ class TestWagtailNotificationClient(TestCase):
             with self.subTest(environment=environment):
                 client = WagtailNotificationClient(environment, "token")
                 self.assertEqual(client.api_url, url)
-                client.retrieve_notifications()
+                client.get_notifications()
                 self.assertEqual(
                     mock_get.call_args.args[0], f"{url}/globals/notifications"
                 )
@@ -90,7 +90,7 @@ class TestWagtailNotificationClient(TestCase):
             api_key="token",
             api_url_override="http://localhost:8000/custom/",
         )
-        client.retrieve_notifications()
+        client.get_notifications()
         self.assertEqual(
             mock_get.call_args.args[0],
             "http://localhost:8000/custom/globals/notifications",
@@ -104,6 +104,27 @@ class TestWagtailNotificationClient(TestCase):
             WagtailNotificationClient(
                 api_key="token", api_override_url="https://example.com"
             )
+
+    @mock.patch("requests.get")
+    def test_get_notifications_uses_cache_and_forwards_timeout(self, mock_get):
+        mock_get.return_value.status_code = 200
+        mock_get.return_value.json.return_value = {"global_alert": None}
+        client = WagtailNotificationClient(api_key="token", cache_ttl=10)
+
+        self.assertEqual(client.get_notifications(timeout=5), {"global_alert": None})
+        self.assertEqual(mock_get.call_args.kwargs["timeout"], 5)
+        self.assertEqual(client.get_notifications(), {"global_alert": None})
+        mock_get.assert_called_once()
+
+    def test_get_notifications_override_is_used_by_individual_getters(self):
+        class CustomClient(WagtailNotificationClient):
+            def get_notifications(self, timeout=10):
+                return {"global_alert": timeout, "mourning_notice": None}
+
+        client = CustomClient(api_key="token")
+        self.assertEqual(client.get_notifications(timeout=5)["global_alert"], 5)
+        self.assertEqual(client.get_global_alert(timeout=7), 7)
+        self.assertIsNone(client.get_mourning_notice())
 
     @mock.patch("requests.get")
     def test_individual_getters_fetch_fresh_notifications(self, mock_get):
@@ -159,11 +180,11 @@ class TestWagtailNotificationClient(TestCase):
         mock_get.side_effect = [response, requests.ConnectionError("offline"), response]
         client = WagtailNotificationClient(api_key="token", cache_ttl=10)
 
-        client.retrieve_notifications()
+        client.get_notifications()
         mock_clock.return_value = 110
         with self.assertRaises(requests.ConnectionError):
-            client.retrieve_notifications()
-        self.assertEqual(client.retrieve_notifications(), response.json.return_value)
+            client.get_notifications()
+        self.assertEqual(client.get_notifications(), response.json.return_value)
         self.assertEqual(mock_get.call_count, 3)
 
     @mock.patch("tna_utilities.notifications.time.monotonic")
@@ -263,7 +284,7 @@ class TestWagtailNotificationClient(TestCase):
 
         client = CustomClient(api_key="token", cache_ttl=10)
         with self.assertRaisesRegex(RuntimeError, "cache unavailable"):
-            client.retrieve_notifications()
+            client.get_notifications()
 
     @mock.patch("requests.get")
     def test_subclass_cache_set_errors_are_not_suppressed(self, mock_get):
@@ -275,7 +296,7 @@ class TestWagtailNotificationClient(TestCase):
         mock_get.return_value.json.return_value = {"global_alert": None}
         client = CustomClient(api_key="token", cache_ttl=10)
         with self.assertRaisesRegex(RuntimeError, "cache unavailable"):
-            client.retrieve_notifications()
+            client.get_notifications()
 
     @mock.patch("requests.get")
     def test_missing_notification_key_is_not_silently_ignored(self, mock_get):
@@ -311,7 +332,7 @@ class TestWagtailNotificationClient(TestCase):
             api_key="token", api_url_override="https://example.com/api"
         )
 
-        self.assertEqual(client.retrieve_notifications(), {"notifications": []})
+        self.assertEqual(client.get_notifications(), {"notifications": []})
         client.post("/other")
 
         expected_headers = {
