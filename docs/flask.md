@@ -1,5 +1,9 @@
 # Flask
 
+## HTML template filter
+
+See [HTML](./html.md#flask) for registering `tna_html` as a Jinja filter.
+
 ## Cache control
 
 > Added in `v1.5.0`.

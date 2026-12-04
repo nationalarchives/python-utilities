@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- HTML transformations with shared `tna_html` filter support for Jinja and Django templates
 - Django cache-control and vary decorators matching the Flask API
 - Flask and Django content negotiation decorators
 - Django 6 helper for native CSP settings

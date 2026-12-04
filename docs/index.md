@@ -6,6 +6,7 @@ This is a library of common Python functions, some specific to The National Arch
 - [Components](./component.md)
 - [Currency](./currency.md)
 - [Dates and times](./dates-and-times.md)
+- [HTML](./html.md)
 - [Numbers](./number.md)
 - [Security](./security.md)
 - [Strings](./string.md)
