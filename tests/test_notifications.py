@@ -13,6 +13,7 @@ class TestWagtailNotificationClient(TestCase):
             "develop": "https://dev-wagtail.nationalarchives.gov.uk/api/v2",
             "staging": "https://staging-wagtail.nationalarchives.gov.uk/api/v2",
             "production": "https://wagtail.nationalarchives.gov.uk/api/v2",
+            "local": "http://localhost:8000/api/v2",
         }
         for environment, url in environments.items():
             with self.subTest(environment=environment):
@@ -45,7 +46,7 @@ class TestWagtailNotificationClient(TestCase):
         self.assertEqual(client.api_url, "https://example.com/api")
 
     def test_unknown_environment_is_rejected(self):
-        for environment in ("development", "local", "https://example.com/api"):
+        for environment in ("development", "https://example.com/api"):
             with (
                 self.subTest(environment=environment),
                 self.assertRaisesRegex(ValueError, "environment"),
