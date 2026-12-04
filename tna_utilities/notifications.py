@@ -38,6 +38,7 @@ class WagtailNotificationClient(SimpleJsonApiClient):
             raise TypeError(
                 "Expected a Wagtail environment or HTTP(S) API URL as a string"
             )
+
         if api_target in WAGTAIL_API_URLS:
             if (
                 not isinstance(api_version, int)
@@ -63,6 +64,7 @@ class WagtailNotificationClient(SimpleJsonApiClient):
                 _ = url.port
             except ValueError:
                 valid_url = False
+
             if not valid_url:
                 raise ValueError(
                     "Expected a Wagtail environment (develop, staging, production) "

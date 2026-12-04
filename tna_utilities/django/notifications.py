@@ -32,6 +32,7 @@ class DjangoWagtailNotificationClient(WagtailNotificationClient):
             or cache_ttl <= 0
         ):
             raise ValueError("cache_ttl must be a positive number")
+
         if cache_key_override is not None and (
             not isinstance(cache_key_override, str) or not cache_key_override
         ):

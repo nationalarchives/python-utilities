@@ -56,7 +56,9 @@ class TestWagtailNotificationClient(TestCase):
         for key in ("", " \t", 123):
             with (
                 self.subTest(key=key),
-                self.assertRaisesRegex(ValueError, "api_key must be a non-empty string"),
+                self.assertRaisesRegex(
+                    ValueError, "api_key must be a non-empty string"
+                ),
             ):
                 WagtailNotificationClient(api_key=key)
         client = WagtailNotificationClient(api_key="token")
