@@ -126,8 +126,8 @@ Use a URL for local development; `local` is not a predefined environment.
 The URL must include its API version; `api_version` applies only to named
 environments. URLs must use HTTP or HTTPS and cannot include credentials, a query
 or a fragment. The client appends `/globals/notifications` and still sends the
-API key. Both individual getters return the relevant object or `None`. By
-default, each call fetches a fresh response; use `get_notifications()` to
+API key. Both individual getters return the relevant object or `None`. Each
+call on this client fetches a fresh response; use `get_notifications()` to
 obtain both values in one request. Each method accepts a request `timeout` in
 seconds.
 
@@ -136,61 +136,8 @@ environment, and a missing or empty API key raise `ValueError`.
 
 ### Caching notifications
 
-Set `cache_ttl` to a positive number of seconds to enable caching:
-
-```python
-client = WagtailNotificationClient(api_key="your-api-key", cache_ttl=30)
-alert = client.get_global_alert()
-notice = client.get_mourning_notice()  # Reuses the same response for up to 30 seconds.
-```
-
-Choose the TTL according to how quickly notification changes must appear.
-Successful responses, including responses with no notifications, are cached;
-request failures are not. Expired results are not served on errors. Cached
-values are copied so caller modifications do not alter the cache.
-
-The default cache is in memory, belongs to the client instance, and is not shared
-between processes. Reuse the client to benefit from it. For Django applications,
-use `DjangoWagtailNotificationClient` to cache using Django's default cache:
-
-```python
-from tna_utilities.django import DjangoWagtailNotificationClient
-
-client = DjangoWagtailNotificationClient(api_key="your-api-key", cache_ttl=30)
-```
-
-The Django cache is shared across processes only if its configured backend
-supports it, such as Redis. For another cache backend, subclass the generic
-client and override both `cache_get(key: str) -> dict | None`
-(returning `None` for a miss or expired entry) and
-`cache_set(key: str, value: dict, ttl: float) -> None` (expiring the value within
-`ttl` seconds).
-
-The cache methods are only called when `cache_ttl` is set. Cache backend errors
-propagate to the caller.
-
-For named environments, the default key is
-`{environment}-wagtail-notifications-{api_version}`, for example
-`production-wagtail-notifications-2`. For custom URLs, the key includes a
-SHA-256 hash of the URL after removing trailing slashes, so different URLs
-have separate cache entries. Set `cache_key_override` to a non-empty string to
-use a different key:
-
-```python
-client = DjangoWagtailNotificationClient(
-    "staging",
-    api_key="your-api-key",
-    cache_ttl=30,
-    cache_key_override="wagtail-notifications-staging",
-)
-```
-
-Only share a key between clients whose API URLs, credentials, headers and
-parameters can safely return the same notifications. Use separate keys,
-namespaces or Redis databases for different access permissions. Changing a
-client's configuration does not invalidate its cached response.
-
-With a shared cache, the TTL belongs to whichever client last populated the
-entry; another client's configured TTL does not shorten it. The cached data is
-not encrypted by the client. A shared backend must handle concurrent access;
-concurrent misses from separate clients or processes may make duplicate requests.
+The client does not cache responses. To add caching, subclass it and override
+`get_notifications(timeout=10)`, calling `super().get_notifications(timeout)`
+on a cache miss. Both individual getters use this method, so they also benefit
+from the override. The [Django client](./django.md#wagtail-notifications)
+provides optional caching using Django's default cache.

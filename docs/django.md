@@ -6,9 +6,31 @@ Install with `pip install 'tna-utilities[django]'`.
 
 ## Wagtail notifications
 
-`DjangoWagtailNotificationClient` uses Django's default cache when caching is
-enabled. See [API caching](./api.md#caching-notifications) for configuration,
-cache sharing and key isolation.
+`DjangoWagtailNotificationClient` uses Django's default cache when `cache_ttl`
+is set to a positive number of seconds. Caching is disabled by default.
+
+```python
+from tna_utilities.django import DjangoWagtailNotificationClient
+
+client = DjangoWagtailNotificationClient(api_key="your-api-key", cache_ttl=30)
+alert = client.get_global_alert()
+notice = client.get_mourning_notice()  # Reuses the cached response.
+```
+
+Successful responses are cached; failures propagate and are not cached. Cached
+values are copied to protect them from caller modifications. Choose a lifetime
+appropriate for your application. Django's cache is shared across processes only
+if the configured backend supports it. Concurrent cache misses may make
+duplicate requests.
+
+Named environments use the key
+`{environment}-wagtail-notifications-{api_version}`; custom URLs use a
+SHA-256 hash of the URL (without trailing slashes) to distinguish cache entries.
+Set `cache_key_override` to a non-empty string to choose a different key. Only
+share keys between clients whose URLs, credentials, headers and parameters can
+safely return the same notifications. Use separate keys or namespaces for
+different access permissions. Changing a client's configuration does not
+invalidate its cached response.
 
 ## Cache control
 
