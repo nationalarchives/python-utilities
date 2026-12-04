@@ -10,7 +10,6 @@ WAGTAIL_API_URLS = {
     "develop": "https://dev-wagtail.nationalarchives.gov.uk/api",
     "staging": "https://staging-wagtail.nationalarchives.gov.uk/api",
     "production": "https://wagtail.nationalarchives.gov.uk/api",
-    "local": "http://localhost:8000/api",
 }
 
 

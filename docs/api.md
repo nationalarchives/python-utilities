@@ -122,6 +122,7 @@ client = WagtailNotificationClient(
 )
 ```
 
+Use an override for local development; `local` is not a predefined environment.
 The override is used as supplied, ignoring the environment and version; the
 client appends `/globals/notifications` and still sends the API key. Both
 individual getters return the relevant object or `None`. By default, each call
