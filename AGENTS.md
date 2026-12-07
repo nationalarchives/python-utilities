@@ -11,8 +11,10 @@
 
 - Python 3.11 and later are supported. CI tests Python 3.11-3.15 on Linux, macOS and Windows.
 - `requests` is a runtime dependency; Flask and Django are optional extras. Django 6 requires Python 3.12 or later. Django tests skip when Django 6 is unavailable.
-- Preserve existing public APIs and optional-dependency boundaries. When changing behavior, update the relevant tests and documentation; record user-facing changes under `Unreleased` in `CHANGELOG.md`.
+- Preserve existing public APIs and optional-dependency boundaries. When changing behaviour, update the relevant tests and documentation; record user-facing changes under `Unreleased` in `CHANGELOG.md`.
 - Follow existing type annotations and formatting. Tests use `unittest`, and API tests mock HTTP calls rather than contacting a real service.
+- Use British English spelling for consistency throughout the codebase and documentation.
+- Ensure 100% test coverage for all public APIs and critical functionality.
 
 ## Commands
 

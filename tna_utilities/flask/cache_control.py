@@ -26,8 +26,8 @@ def cacheable_duration_cloudfront(
     stale_if_error_seconds: int = 0,
 ):
     """
-    Decorator to set Cache-Control headers to allow caching of the response for a specified duration with consideration for CloudFront's caching behavior.
-    See https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html for details on CloudFront's caching behavior.
+    Decorator to set Cache-Control headers to allow caching of the response for a specified duration with consideration for CloudFront's caching behaviour.
+    See https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html for details on CloudFront's caching behaviour.
     """
 
     cache_control_value = f"public, max-age={client_seconds}"
