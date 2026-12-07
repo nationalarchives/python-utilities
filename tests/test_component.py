@@ -321,6 +321,10 @@ class TestComponent(unittest.TestCase):
         with self.assertRaises(ValueError):
             paginate(42, -1)
 
+    def test_pagination_current_page_after_last(self):
+        with self.assertRaises(ValueError):
+            paginate(42, 43)
+
     def test_pagination_negative_around(self):
         with self.assertRaises(ValueError):
             paginate(42, 1, around=-1)

@@ -158,7 +158,7 @@ class QueryStringModifier(BaseQueryString):
                 str_value = str(value)
                 if str_value in values:
                     values.remove(str_value)
-                elif str_value not in values:
+                else:
                     values.append(str_value)
                 return self
         if self.tolerant:

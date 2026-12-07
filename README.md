@@ -33,7 +33,7 @@ pip install tna-utilities[django]
 ## Developing
 
 ```sh
-# Install the test dependencies and run the tests
+# Install the test dependencies, run the tests and generate a coverage report
 ./tasks/test.sh
 
 # Format the code

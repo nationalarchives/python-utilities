@@ -119,3 +119,22 @@ class TestFlaskCacheControl(unittest.TestCase):
             rv.headers["Cache-Control"],
             "public, max-age=60, s-maxage=120, stale-while-revalidate=30, stale-if-error=15",
         )
+
+    def test_cacheable_duration_cloudfront_omits_duplicate_or_disabled_smaxage(self):
+        cases = (
+            (cacheable_duration_cloudfront(60, 0), "public, max-age=60"),
+            (cacheable_duration_cloudfront(60, 60), "public, max-age=60"),
+            (cacheable_duration_cloudfront(60, -1), "public, max-age=60"),
+        )
+        for decorator, expected in cases:
+            with self.subTest(expected=expected):
+                app = Flask(__name__)
+
+                @app.route("/")
+                @decorator
+                def index():
+                    return "OK"
+
+                rv = app.test_client().get("/")
+                self.assertEqual(rv.status_code, 200)
+                self.assertEqual(rv.headers["Cache-Control"], expected)

@@ -43,6 +43,17 @@ optional = true
 Flask = "^3"
 requests = "^2"
 Django = {version = ">=6,<7", python = ">=3.12"}
+coverage = "^7.18.0"
+
+[tool.coverage.run]
+branch = true
+source = ["tna_utilities"]
+
+[tool.coverage.report]
+show_missing = true
+
+[tool.coverage.html]
+directory = "htmlcov"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]

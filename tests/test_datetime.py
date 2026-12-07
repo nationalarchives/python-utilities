@@ -181,6 +181,16 @@ class TestPrettyDatetime(unittest.TestCase):
             pretty_datetime("2000", show_day=True), "Saturday 1 January 2000, 00:00"
         )
 
+    def test_happy_string_show_day_with_seconds(self):
+        self.assertEqual(
+            pretty_datetime(
+                "2000-01-01T12:30:00Z",
+                show_day=True,
+                show_seconds=True,
+            ),
+            "Saturday 1 January 2000, 12:30:00",
+        )
+
     def test_happy_datetime(self):
         date = datetime.datetime(2000, 1, 1, 12, 30, 0, tzinfo=datetime.UTC)
         self.assertEqual(pretty_datetime(date), "1 January 2000, 12:30")
@@ -475,6 +485,10 @@ class TestPrettyDateRange(unittest.TestCase):
     def test_unhappy_order(self):
         with self.assertRaises(ValueError):
             pretty_date_range(datetime.date(2001, 1, 1), datetime.date(2000, 1, 1))
+
+    def test_unhappy_invalid_string_dates(self):
+        with self.assertRaises(ValueError):
+            pretty_date_range("invalid", "also-invalid")
 
     def test_unhappy_none(self):
         with self.assertRaises(ValueError):
@@ -947,6 +961,10 @@ class TestPrettyDatetimeRange(unittest.TestCase):
         with self.assertRaises(ValueError):
             pretty_datetime_range(None, None)
 
+    def test_unhappy_invalid_string_dates(self):
+        with self.assertRaises(ValueError):
+            pretty_datetime_range("invalid", "also-invalid")
+
 
 class TestPrettyAge(unittest.TestCase):
     def test_happy_past(self):
@@ -1125,6 +1143,15 @@ class TestPrettyAge(unittest.TestCase):
             pretty_age(datetime.date(2000, 1, 1))  # type: ignore
         with self.assertRaises(ValueError):
             pretty_age("")  # type: ignore
+
+    def test_happy_naive_datetime(self):
+        self.assertEqual(
+            pretty_age(
+                datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
+                - datetime.timedelta(seconds=6)
+            ),
+            "6 seconds ago",
+        )
 
 
 class TestIsTodayOrFuture(unittest.TestCase):
@@ -1447,6 +1474,22 @@ class TestRfc822DateFormat(unittest.TestCase):
             ),
             "Sat, 1 Jan 2000 12:30:45 GMT",
         )
+
+    def test_happy_naive_datetime(self):
+        self.assertEqual(
+            rfc_822_date_format(datetime.datetime(2000, 1, 1, 12, 30, 45)),
+            "Sat, 1 Jan 2000 12:30:45 GMT",
+        )
+
+    def test_happy_date(self):
+        self.assertEqual(
+            rfc_822_date_format(datetime.date(2000, 1, 1)),
+            "Sat, 1 Jan 2000 00:00:00 GMT",
+        )
+
+    def test_unhappy_none(self):
+        with self.assertRaises(ValueError):
+            rfc_822_date_format(None)
 
 
 class TestTimezoneAwareDates(unittest.TestCase):

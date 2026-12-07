@@ -44,6 +44,11 @@ class TestSecurityCSP(unittest.TestCase):
             self.default_policy,
         )
 
+    def test_default_src(self):
+        generator = CspGenerator()
+        self.assertIs(generator.default_src(self.test_domain), generator)
+        self.assertIn(f"default-src 'self' {self.test_domain}", generator.to_string())
+
     def test_init_list(self):
         generator = CspGenerator([CspGenerator.NONE, self.test_domain])
         self.assertEqual(
@@ -154,6 +159,11 @@ class TestSecurityCSP(unittest.TestCase):
             f"script-src 'self' {self.test_domain} {self.test_domain_2} {test_domain_3} {test_domain_4} {test_domain_5} {test_domain_6}",
             generator.to_string(),
         )
+
+    def test_add_directive_ignores_non_source_types(self):
+        generator = CspGenerator()
+        generator.script_src(123, [456, self.test_domain])
+        self.assertIn("script-src 'self' https://example.com", generator.to_string())
 
     def test_add_directive_space_separated_list(self):
         generator = CspGenerator()

@@ -25,7 +25,7 @@ bash ./tasks/test.sh
 # Run one test file using an environment with its dependencies installed
 python3 -m unittest discover -s tests -p 'test_currency.py'
 
-# Check or apply formatting (requires Docker)
+# Check or apply formatting
 bash ./tasks/checkformat.sh
 bash ./tasks/format.sh
 
