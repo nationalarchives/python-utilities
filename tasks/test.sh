@@ -1,4 +1,7 @@
 #!/bin/bash
 
 poetry install --with test --no-root
-poetry run python -m unittest discover tests
+poetry run coverage erase
+poetry run coverage run -m unittest discover tests
+poetry run coverage report
+poetry run coverage html

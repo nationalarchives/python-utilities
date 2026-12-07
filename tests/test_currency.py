@@ -122,6 +122,8 @@ class TestPrettyPriceRange(unittest.TestCase):
         )
 
     def test_unhappy(self):
+        with self.assertRaises(TypeError):
+            pretty_price_range([], 5)
         with self.assertRaises(ValueError):
             pretty_price_range(5, "a")
         with self.assertRaises(TypeError):

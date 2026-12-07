@@ -84,6 +84,12 @@ class TestNumberish(unittest.TestCase):
             "Over 1.5m",
         )
 
+    def test_unhappy_prefix_tuple(self):
+        with self.assertRaises(ValueError):
+            numberish(1499999, prefix_text=("", "Over "))
+        with self.assertRaises(ValueError):
+            numberish(1499999, prefix_text=("Almost ", 1))
+
     def test_unhappy(self):
         with self.assertRaises(TypeError):
             numberish("one")

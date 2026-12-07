@@ -192,6 +192,19 @@ class TestFlaskTalisman(unittest.TestCase):
             rv.headers["Content-Security-Policy"],
         )
 
+    def test_talisman_require_trusted_types_for(self):
+        Talisman(
+            self.app,
+            content_security_policy={"require-trusted-types-for": True},
+        )
+
+        rv = self.test_client.get("https://localhost/")
+
+        self.assertIn(
+            "require-trusted-types-for 'script'",
+            rv.headers["Content-Security-Policy"],
+        )
+
     def test_talisman_custom_csp_with_google(self):
         Talisman(
             self.app,
