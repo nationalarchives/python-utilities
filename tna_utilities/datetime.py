@@ -225,13 +225,10 @@ def pretty_date_range(  # noqa: C901
             return f"{start} {date_from.strftime('%B %Y')}"
         return f"{start} {_format_day(date_from)} {date_from.strftime('%B %Y')}"
 
-    if date_to:
-        start = "now to" if lowercase_first else "Now to"
-        if omit_days:
-            return f"{start} {date_to.strftime('%B %Y')}"
-        return f"{start} {_format_day(date_to)} {date_to.strftime('%B %Y')}"
-
-    return ""
+    start = "now to" if lowercase_first else "Now to"
+    if omit_days:
+        return f"{start} {date_to.strftime('%B %Y')}"
+    return f"{start} {_format_day(date_to)} {date_to.strftime('%B %Y')}"
 
 
 def pretty_datetime_range(  # noqa: C901
@@ -322,15 +319,10 @@ def pretty_datetime_range(  # noqa: C901
             return f"{start} {_format_day(date_from)} {date_from.strftime('%B %Y, %H:%M:%S')}"
         return f"{start} {_format_day(date_from)} {date_from.strftime('%B %Y, %H:%M')}"
 
-    if date_to:
-        start = "now to" if lowercase_first else "Now to"
-        if show_seconds:
-            return (
-                f"{start} {_format_day(date_to)} {date_to.strftime('%B %Y, %H:%M:%S')}"
-            )
-        return f"{start} {_format_day(date_to)} {date_to.strftime('%B %Y, %H:%M')}"
-
-    return ""
+    start = "now to" if lowercase_first else "Now to"
+    if show_seconds:
+        return f"{start} {_format_day(date_to)} {date_to.strftime('%B %Y, %H:%M:%S')}"
+    return f"{start} {_format_day(date_to)} {date_to.strftime('%B %Y, %H:%M')}"
 
 
 def pretty_age(
@@ -441,49 +433,48 @@ def group_by_year_and_month(
                 except ValueError:
                     continue
 
-            if item_datetime:
-                month = item_datetime.strftime("%B")
-                month_index = _format_month_index(item_datetime)
-                year = item_datetime.strftime("%Y")
-                year_index = int(year)
-                existing_year_index = next(
-                    (i for i, d in enumerate(grouped) if d["index"] == year_index), None
-                )
-                if existing_year_index is None:
-                    grouped.append(
-                        {
-                            "heading": year,
-                            "index": year_index,
-                            "items": [
-                                {
-                                    "heading": month,
-                                    "index": month_index,
-                                    "items": [item],
-                                }
-                            ],
-                        }
-                    )
-                else:
-                    existing_month_index = next(
-                        (
-                            i
-                            for i, m in enumerate(grouped[existing_year_index]["items"])
-                            if m["index"] == month_index
-                        ),
-                        None,
-                    )
-                    if existing_month_index is None:
-                        grouped[existing_year_index]["items"].append(
+            month = item_datetime.strftime("%B")
+            month_index = _format_month_index(item_datetime)
+            year = item_datetime.strftime("%Y")
+            year_index = int(year)
+            existing_year_index = next(
+                (i for i, d in enumerate(grouped) if d["index"] == year_index), None
+            )
+            if existing_year_index is None:
+                grouped.append(
+                    {
+                        "heading": year,
+                        "index": year_index,
+                        "items": [
                             {
                                 "heading": month,
                                 "index": month_index,
                                 "items": [item],
                             }
-                        )
-                    else:
-                        grouped[existing_year_index]["items"][existing_month_index][
-                            "items"
-                        ].append(item)
+                        ],
+                    }
+                )
+            else:
+                existing_month_index = next(
+                    (
+                        i
+                        for i, m in enumerate(grouped[existing_year_index]["items"])
+                        if m["index"] == month_index
+                    ),
+                    None,
+                )
+                if existing_month_index is None:
+                    grouped[existing_year_index]["items"].append(
+                        {
+                            "heading": month,
+                            "index": month_index,
+                            "items": [item],
+                        }
+                    )
+                else:
+                    grouped[existing_year_index]["items"][existing_month_index][
+                        "items"
+                    ].append(item)
 
     datetime_max = datetime.datetime.max.replace(tzinfo=datetime.UTC)
     datetime_min = datetime.datetime.min.replace(tzinfo=datetime.UTC)

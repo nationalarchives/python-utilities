@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Flask and Django content negotiation decorators
 - Django 6 helper for native CSP settings
 - Added `decimals` parameter to `currency` and `pretty_price` functions for controlling decimal places
+- Added `TNAWagtailNotifications` class for retrieving global notifications from the National Archives' Wagtail API
 
 ### Changed
 

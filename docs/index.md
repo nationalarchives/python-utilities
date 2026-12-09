@@ -11,6 +11,7 @@ This is a library of common Python functions, some specific to The National Arch
 - [Security](./security.md)
 - [Strings](./string.md)
 - [URLs](./url.md)
+- [Wagtail](./wagtail.md)
 
 ## Optional modules
 

@@ -1,7 +1,7 @@
 import json
 from unittest import TestCase, mock
 
-from requests import Timeout
+from requests import JSONDecodeError, Timeout
 
 from tna_utilities.api import (
     ApiError,
@@ -70,6 +70,18 @@ def mocked_requests_post(*args, **kwargs):
 
 
 class TestSimpleJsonApiClient(TestCase):
+    class MockResponse:
+        def __init__(self, status_code, json_data=None, text="", json_error=False):
+            self.status_code = status_code
+            self.json_data = json_data
+            self.text = text
+            self.json_error = json_error
+
+        def json(self):
+            if self.json_error:
+                raise JSONDecodeError("Invalid JSON", "", 0)
+            return self.json_data
+
     @mock.patch("requests.get", side_effect=mocked_requests_get)
     @mock.patch("requests.post", side_effect=mocked_requests_post)
     def test_happy(self, mock_post, mock_get):
@@ -190,6 +202,24 @@ class TestSimpleJsonApiClient(TestCase):
             },
         )
 
+    def test_appending_multiple_default_headers(self):
+        client = SimpleJsonApiClient(MOCK_API_BASE_URL)
+        result = client.add_default_headers(
+            {
+                "Authorization": "Bearer token",
+                "Accept": "application/xml",
+            }
+        )
+        self.assertIs(result, client)
+        self.assertDictEqual(
+            client.headers,
+            {
+                "Cache-Control": "no-cache",
+                "Accept": "application/xml",
+                "Authorization": "Bearer token",
+            },
+        )
+
     def test_custom_default_headers(self):
         client = SimpleJsonApiClient(
             MOCK_API_BASE_URL, default_headers={"Authorization": "Bearer token"}
@@ -207,6 +237,89 @@ class TestSimpleJsonApiClient(TestCase):
         )
         self.assertDictEqual(client.params, {"api_key": "secret"})
 
+    @mock.patch("requests.get")
+    def test_get_merges_custom_params_and_headers(self, mock_get):
+        mock_get.return_value = self.MockResponse(200, {"foo": "bar"})
+        client = SimpleJsonApiClient(
+            MOCK_API_BASE_URL,
+            default_headers={"Accept": "application/json"},
+            default_params={"api_key": "secret"},
+        )
+
+        response = client.get(
+            "/happy",
+            params={"page": "2"},
+            headers={"Accept": "application/xml"},
+            timeout=30,
+        )
+
+        self.assertEqual(response, {"foo": "bar"})
+        mock_get.assert_called_once_with(
+            f"{MOCK_API_BASE_URL}happy",
+            params={"api_key": "secret", "page": "2"},
+            headers={"Accept": "application/xml"},
+            timeout=30,
+        )
+
+    @mock.patch("requests.post")
+    def test_post_merges_custom_params_and_headers(self, mock_post):
+        mock_post.return_value = self.MockResponse(200, {"foo": "bar"})
+        client = SimpleJsonApiClient(
+            MOCK_API_BASE_URL,
+            default_headers={"Accept": "application/json"},
+            default_params={"api_key": "secret"},
+        )
+
+        response = client.post(
+            "/post",
+            data={"page": "2"},
+            params={"page": "3"},
+            headers={"Accept": "application/xml"},
+            timeout=30,
+        )
+
+        self.assertEqual(response, {"foo": "bar"})
+        mock_post.assert_called_once_with(
+            f"{MOCK_API_BASE_URL}post",
+            params={"api_key": "secret", "page": "3"},
+            headers={"Accept": "application/xml"},
+            data={"page": "2"},
+            json=None,
+            timeout=30,
+        )
+
+    def test_success_response_with_invalid_json(self):
+        client = SimpleJsonApiClient(MOCK_API_BASE_URL)
+        with self.assertRaisesRegex(ApiError, "Non-JSON response provided"):
+            client._handle_response(self.MockResponse(200, json_error=True), "/happy")
+
+    def test_bad_request_response_with_invalid_json(self):
+        client = SimpleJsonApiClient(MOCK_API_BASE_URL)
+        with self.assertRaisesRegex(ApiError, "Bad request: Server unavailable"):
+            client._handle_response(
+                self.MockResponse(400, text="Server unavailable", json_error=True),
+                "/badrequest",
+            )
+
+    def test_other_status_with_response_body(self):
+        client = SimpleJsonApiClient(MOCK_API_BASE_URL)
+        with self.assertRaisesRegex(
+            ApiError,
+            "Request failed with status 418 for /teapot",
+        ):
+            client._handle_response(
+                self.MockResponse(418, text="  Short and stout  "),
+                "/teapot",
+            )
+
+    def test_other_status_without_response_body(self):
+        client = SimpleJsonApiClient(MOCK_API_BASE_URL)
+        with self.assertRaisesRegex(
+            ApiError,
+            "Request failed with status 418 for /teapot",
+        ):
+            client._handle_response(self.MockResponse(418), "/teapot")
+
     def test_appending_to_default_params(self):
         client = SimpleJsonApiClient(
             MOCK_API_BASE_URL, default_params={"api_key": "secret"}
@@ -220,3 +333,22 @@ class TestSimpleJsonApiClient(TestCase):
         )
         client.add_default_parameter("api_key", "new_secret")
         self.assertDictEqual(client.params, {"api_key": "new_secret"})
+
+    def test_appending_multiple_default_params(self):
+        client = SimpleJsonApiClient(
+            MOCK_API_BASE_URL, default_params={"api_key": "secret"}
+        )
+        result = client.add_default_parameters(
+            {
+                "api_key": "new_secret",
+                "user_id": "12345",
+            }
+        )
+        self.assertIs(result, client)
+        self.assertDictEqual(
+            client.params,
+            {
+                "api_key": "new_secret",
+                "user_id": "12345",
+            },
+        )

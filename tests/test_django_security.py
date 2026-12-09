@@ -237,3 +237,50 @@ class TestDjangoSecurity(unittest.TestCase):
         self.assertEqual(custom["script-src"], [CSP.SELF, CSP.NONCE])
         self.assertIs(policy["sandbox"], True)
         self.assertEqual(csp_settings()["form-action"], [CSP.NONE])
+
+    def test_csp_helper_provider_source_edge_cases(self):
+        disabled = csp_settings(
+            {"img-src": None, "font-src": False},
+            allow_google_content_security_policy=True,
+        )
+        self.assertIsNone(disabled["img-src"])
+        self.assertIs(disabled["font-src"], False)
+
+        existing_provider_source = csp_settings(
+            {"img-src": ["img.youtube.com", CSP.SELF]},
+            allow_google_content_security_policy=True,
+        )
+        self.assertEqual(
+            existing_provider_source["img-src"].count("img.youtube.com"),
+            1,
+        )
+
+        string_sources = csp_settings(
+            {"img-src": "img.example.com"},
+            allow_google_content_security_policy=True,
+        )
+        self.assertIn("img.example.com", string_sources["img-src"])
+        self.assertIn(CSP.SELF, string_sources["img-src"])
+
+        set_sources = csp_settings(
+            {"img-src": {"img.example.com", "cdn.example.com"}},
+            allow_google_content_security_policy=True,
+        )
+        self.assertIn(CSP.SELF, set_sources["img-src"])
+        self.assertIn("cdn.example.com", set_sources["img-src"])
+        self.assertIn("img.example.com", set_sources["img-src"])
+
+        none_sources = csp_settings(
+            {"img-src": CSP.NONE},
+            allow_google_content_security_policy=True,
+        )
+        self.assertIn(CSP.SELF, none_sources["img-src"])
+
+        with self.assertRaisesRegex(
+            ValueError,
+            "img-src must contain CSP source strings",
+        ):
+            csp_settings(
+                {"img-src": 123},
+                allow_google_content_security_policy=True,
+            )

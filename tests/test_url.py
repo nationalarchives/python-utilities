@@ -51,6 +51,10 @@ class TestQueryStringTransformer(unittest.TestCase):
         with self.assertRaises(KeyError):
             manipulator.parameter_values("c")
 
+    def test_parameter_values_tolerant_missing(self):
+        manipulator = QueryStringTransformer(self.test_query, tolerant=True)
+        self.assertEqual(manipulator.parameter_values("c"), [])
+
     def test_add_parameter(self):
         manipulator = QueryStringTransformer(self.test_query)
         new_qs = manipulator.new()
@@ -147,6 +151,8 @@ class TestQueryStringTransformer(unittest.TestCase):
         self.assertEqual(new_qs.add_parameter_value("a", "10"), new_qs)
         self.assertTrue(new_qs.is_value_in_parameter("a", "10"))
         self.assertEqual(new_qs.parameter_values("a"), ["1", "10"])
+        self.assertEqual(new_qs.add_parameter_value("a", "10"), new_qs)
+        self.assertEqual(new_qs.parameter_values("a"), ["1", "10"])
         with self.assertRaises(KeyError):
             new_qs.add_parameter_value("c", "4")
 
@@ -159,6 +165,8 @@ class TestQueryStringTransformer(unittest.TestCase):
         self.assertEqual(new_qs.parameter_values("b"), ["3"])
         with self.assertRaises(KeyError):
             new_qs.remove_parameter_value("c", "4")
+        with self.assertRaises(KeyError):
+            new_qs.remove_parameter_value("b", "2")
 
     def test_initial_query_string_cannot_be_modified(self):
         manipulator = QueryStringTransformer(self.test_query)

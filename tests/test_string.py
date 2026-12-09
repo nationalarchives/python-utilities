@@ -47,6 +47,7 @@ class TestSlugify(unittest.TestCase):
 
 class TestUnslugify(unittest.TestCase):
     def test_happy(self):
+        self.assertEqual(unslugify(""), "")
         self.assertEqual(unslugify("test-test"), "Test test")
         self.assertEqual(unslugify("test-test", capitalize_first=False), "test test")
         self.assertEqual(unslugify("test-123"), "Test 123")
