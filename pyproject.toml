@@ -42,7 +42,7 @@ optional = true
 [tool.poetry.group.test.dependencies]
 Flask = "^3"
 requests = "^2"
-Django = {version = ">=6,<7", python = ">=3.12"}
+Django = {version = ">=6.1.4,<7", python = ">=3.12"}
 coverage = "^7.18.0"
 
 [tool.coverage.run]
