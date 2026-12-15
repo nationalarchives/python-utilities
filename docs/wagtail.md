@@ -2,6 +2,8 @@
 
 ## Notifications
 
+> Added in `v1.11.0`.
+
 `TNAWagtailNotifications` retrieves notifications from a Wagtail API. The API base URL must be non-empty or the constructor raises `ValueError`. An API key is optional.
 
 ```python
