@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Deprecated
 ### Removed
 ### Fixed
+
+- `TNAWagtailNotifications` calls correct Wagtail notifications endpoint, and returns results correctly
+
 ### Security
 
 ## [1.11.0](https://github.com/nationalarchives/python-utilities/compare/v1.10.0...v1.11.0) - 2026-12-15
