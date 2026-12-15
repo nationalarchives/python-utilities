@@ -4,9 +4,9 @@ This is a library of common Python functions, some specific to The National Arch
 
 - [API](./api.md)
 - [Components](./component.md)
+- [Content](./content.md)
 - [Currency](./currency.md)
 - [Dates and times](./dates-and-times.md)
-- [Content](./content.md)
 - [Numbers](./number.md)
 - [Security](./security.md)
 - [Strings](./string.md)
