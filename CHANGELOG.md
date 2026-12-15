@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 ### Security
 
-## [1.11.0](https://github.com/nationalarchives/python-utilities/compare/v1.10.0...v1.11.0)
+## [1.11.0](https://github.com/nationalarchives/python-utilities/compare/v1.10.0...v1.11.0) - 2026-12-15
 
 ### Added
 
@@ -34,12 +34,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `vary_by_cookies()` and `vary_by_headers()` decorators have been removed
 
-### Removed
 ### Fixed
 
 - CSP simplification preserves directives that do not fall back to `default-src`
-
-### Security
 
 ## [1.10.0](https://github.com/nationalarchives/python-utilities/compare/v1.9.0...v1.10.0) - 2026-11-17
 
