@@ -13,7 +13,7 @@ class TNAWagtailNotifications:
         self.api_url = api_url
         self.api_key = api_key
 
-    def get_all(self):
+    def get_all(self) -> dict:
         if not self.client:
             self.client = SimpleJsonApiClient(self.api_url)
             if self.api_key:
@@ -21,10 +21,10 @@ class TNAWagtailNotifications:
 
         return self.client.get(self.notifications_endpoint)
 
-    def global_notification(self):
+    def global_notification(self) -> dict | None:
         notifications = self.get_all()
         return notifications.get("global_alert")
 
-    def mourning_notice(self):
+    def mourning_notice(self) -> dict | None:
         notifications = self.get_all()
         return notifications.get("mourning_notice")
