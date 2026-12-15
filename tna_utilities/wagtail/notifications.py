@@ -4,8 +4,7 @@ from ..api import SimpleJsonApiClient
 class TNAWagtailNotifications:
     api_url: str = ""
     api_key: str = ""
-    notifications_endpoint: str = "notifications"
-    endpoint: str = "globals/notifications"
+    notifications_endpoint: str = "globals/notifications"
     client: SimpleJsonApiClient | None = None
 
     def __init__(self, api_url, api_key=""):
