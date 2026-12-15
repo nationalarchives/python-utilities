@@ -53,6 +53,8 @@ def cloudfront_cache():
 
 ## Content negotiation
 
+> Added in `v1.11.0`.
+
 `get_requested_accept(options)` selects an offered media type from the request's `Accept` header and passes it to the view as `preferred_content_type`. The view is responsible for producing the corresponding representation and content type:
 
 ```python

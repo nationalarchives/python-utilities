@@ -3,7 +3,7 @@ import unittest
 from flask import Flask, render_template_string
 from jinja2 import Environment
 
-from tna_utilities.html import tna_html
+from tna_utilities.content import tna_html
 
 
 class TestHtml(unittest.TestCase):
