@@ -19,8 +19,7 @@ class TNAWagtailNotifications:
             if self.api_key:
                 self.client.add_default_header("Authorization", f"Token {self.api_key}")
 
-        response = self.client.get(self.notifications_endpoint)
-        return response.get("results", {})
+        return self.client.get(self.notifications_endpoint)
 
     def global_notification(self):
         notifications = self.get_all()
