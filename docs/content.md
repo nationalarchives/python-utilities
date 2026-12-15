@@ -1,4 +1,6 @@
-# HTML
+# Content
+
+> Added in `v1.11.0`.
 
 `tna_utilities.content.tna_html(html)` transforms HTML to TNA-specific markup (see the function for list of conversions applied).
 
