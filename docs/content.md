@@ -7,9 +7,8 @@
 `tna_utilities.content.tna_html(html)` transforms HTML to TNA-specific markup (see the function for list of conversions applied).
 
 The function can be registered as a Jinja filter.
-It does **not** sanitise HTML or automatically mark the output as safe.
-Autoescaping remains enabled - only use `|safe` for trusted or previously
-sanitised HTML.
+
+It does **not** sanitise HTML or automatically mark the output as safe. Autoescaping remains enabled - only use ` | safe` for trusted or previously sanitised HTML.
 
 ### Jinja
 

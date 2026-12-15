@@ -6,6 +6,8 @@ Install with `pip install 'tna-utilities[django]'`.
 
 ## Cache control
 
+> Added in `v1.11.0`.
+
 These decorators match the Flask cache-control API and wrap synchronous Django views returning response objects:
 
 ```python
@@ -44,6 +46,8 @@ Like the Flask decorators, these **replace**, rather than merge, the `Cache-Cont
 
 ## Content negotiation
 
+> Added in `v1.11.0`.
+
 `get_requested_accept(options)` selects an offered media type from `Accept` and passes it to the view as `preferred_content_type`:
 
 ```python
@@ -70,6 +74,8 @@ The decorator wraps synchronous views returning Django response objects.
 
 ## CSP settings
 
+> Added in `v1.11.0`.
+
 Use `csp_settings()` to build a policy for Django's native CSP middleware:
 
 ```python
@@ -94,7 +100,7 @@ The mapping accepts Django's native directive values and overrides those default
 
 The optional `allow_google_content_security_policy` and `allow_typekit_content_security_policy` arguments add the same allowlists as the Flask utility. They add `'self'` to the affected directives unless the existing sources contain `'none'`; a sole `'none'` is replaced by `'self'` and the provider sources.
 
-## Security middleware
+### Security middleware
 
 Use Django's native `SecurityMiddleware` and configure its security settings directly in your project. Keep `django.contrib.sessions.middleware.SessionMiddleware` enabled for sessions. Django's HTTPS redirects are permanent (301).
 

@@ -83,6 +83,8 @@ print(
 
 ## `tna_frontend_pagination_items()`
 
+> Added in `v1.8.0`.
+
 Creates a list of items that be used directly in a [National Archives pagination component](https://design-system.nationalarchives.gov.uk/components/pagination/).
 
 ### Arguments
