@@ -1,6 +1,12 @@
 import unittest
 from unittest import mock
 
+from tna_utilities.api import (
+    ApiError,
+    ResourceForbiddenError,
+    ResourceNotFoundError,
+    ResourceUnauthorizedError,
+)
 from tna_utilities.wagtail.notifications import TNAWagtailNotifications
 
 API_URL = "https://wagtail.example.com/api/v2"
@@ -127,6 +133,35 @@ class TestTNAWagtailNotifications(unittest.TestCase):
 
         self.assertIsNone(notifications.mourning_notice())
         notifications.client.get.assert_called_once_with("globals/notifications")
+
+    def test_notification_methods_propagate_api_errors(self):
+        status_errors = (
+            (400, ApiError),
+            (401, ResourceUnauthorizedError),
+            (403, ResourceForbiddenError),
+            (404, ResourceNotFoundError),
+            (500, ApiError),
+        )
+        notification_methods = (
+            "get_all",
+            "global_notification",
+            "mourning_notice",
+        )
+
+        for status_code, error_type in status_errors:
+            for method_name in notification_methods:
+                with self.subTest(status_code=status_code, method=method_name):
+                    response = mock.Mock(status_code=status_code, text="Request failed")
+                    response.json.return_value = {"error": "Request failed"}
+                    notifications = TNAWagtailNotifications(API_URL, API_KEY)
+
+                    with (
+                        mock.patch("requests.get", return_value=response) as get,
+                        self.assertRaises(error_type),
+                    ):
+                        getattr(notifications, method_name)()
+
+                    get.assert_called_once()
 
 
 if __name__ == "__main__":
