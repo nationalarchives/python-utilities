@@ -31,24 +31,22 @@ notifications = TNAWagtailNotifications(
 )
 ```
 
-The API response is expected to contain a `results` object, for example:
+The API response is expected to contain `global_alert` and `mourning_notice` objects, for example:
 
 ```json
 {
-  "results": {
-    "global_alert": {
-      "title": "Catalogue issues",
-      "message": "<p>We are currently experiencing intermittent technical issues with our catalogue, Discovery. We apologise for any inconvenience caused.</p>",
-      "alert_level": "low",
-      "cascade": false,
-      "uid": 1796488455766
-    },
-    "mourning_notice": null
-  }
+  "global_alert": {
+    "title": "Catalogue issues",
+    "message": "<p>We are currently experiencing intermittent technical issues with our catalogue, Discovery. We apologise for any inconvenience caused.</p>",
+    "alert_level": "low",
+    "cascade": false,
+    "uid": 1796488455766
+  },
+  "mourning_notice": null
 }
 ```
 
-`get_all()` returns `results`, or an empty dictionary if the key is absent.
+`get_all()` returns a dictionary containing both notifications (which may be `null`).
 
 `global_notification()` returns its `global_alert` value, and `mourning_notice()` returns its `mourning_notice` value; either returns `None` when its key is absent or its value is `null`.
 
